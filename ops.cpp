@@ -9,11 +9,30 @@ ostream & operator <<(ostream & out, String & str){
 
 istream & operator >>(istream & in, String & str){
         if(str.s!=nullptr){
-                delete str.s;
+                delete [] str.s;
                 str.s=nullptr;
         }
-        str.s = new char[50];
-        cin >> str.s;
+
+        fstream f("temp",ios::in|ios::out|ios::trunc);
+        if(!f){
+                return in;
+        }
+
+        char ch;
+        int count=0;
+        while(in.get(ch) && !std::isspace(static_cast<unsigned char>(ch))){
+                f.put(ch);
+                count++;
+        }
+
+        str.s = new char[count + 1];
+        f.seekg(0);
+        f.read(str.s, count);
+        str.s[count] = '\0';
+
+        f.close();
+        remove("temp");
+
         return in;
 }
 
